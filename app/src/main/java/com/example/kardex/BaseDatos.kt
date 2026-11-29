@@ -1,0 +1,149 @@
+package com.example.kardex
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+
+// Datos del usuario que inició sesión
+data class Usuario(val id: Int, val nombre: String)
+
+// Una materia con su promedio (null si todavía no tiene notas)
+data class Materia(val id: Int, val nombre: String, val promedio: Double?)
+
+// Base de datos de la app. Todos los módulos usan esta misma clase.
+class BaseDatos(context: Context) : SQLiteOpenHelper(context, "kardex.db", null, 1) {
+
+    override fun onConfigure(db: SQLiteDatabase) {
+        super.onConfigure(db)
+        // Activa las llaves foráneas (necesario para el borrado en cascada)
+        db.setForeignKeyConstraintsEnabled(true)
+    }
+
+    // Se ejecuta solo la primera vez, cuando la base todavía no existe
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE usuarios (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nombre TEXT NOT NULL,
+                usuario TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                password TEXT NOT NULL
+            )
+            """
+        )
+        db.execSQL(
+            """
+            CREATE TABLE materias (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nombre TEXT NOT NULL,
+                usuario_id INTEGER NOT NULL,
+                FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+            )
+            """
+        )
+        db.execSQL(
+            """
+            CREATE TABLE actividades (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                materia_id INTEGER NOT NULL,
+                nombre TEXT NOT NULL,
+                peso REAL NOT NULL,
+                calificacion REAL NOT NULL,
+                FOREIGN KEY (materia_id) REFERENCES materias(id) ON DELETE CASCADE
+            )
+            """
+        )
+        db.execSQL(
+            """
+            CREATE TABLE escala (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                minimo REAL NOT NULL,
+                maximo REAL NOT NULL,
+                aprobatoria REAL NOT NULL
+            )
+            """
+        )
+        // Escala inicial: de 0 a 100, se aprueba con 70
+        db.execSQL("INSERT INTO escala (minimo, maximo, aprobatoria) VALUES (0, 100, 70)")
+    }
+
+    // Se ejecuta cuando se cambia el número de versión de la base
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        db.execSQL("DROP TABLE IF EXISTS actividades")
+        db.execSQL("DROP TABLE IF EXISTS materias")
+        db.execSQL("DROP TABLE IF EXISTS usuarios")
+        db.execSQL("DROP TABLE IF EXISTS escala")
+        onCreate(db)
+    }
+
+    // ---------- Usuarios ----------
+
+    // Devuelve false si el nombre de usuario ya existe
+    fun registrarUsuario(nombre: String, usuario: String, password: String): Boolean {
+        val datos = ContentValues().apply {
+            put("nombre", nombre)
+            put("usuario", usuario)
+            put("password", password)
+        }
+        val resultado = writableDatabase.insert("usuarios", null, datos)
+        return resultado != -1L
+    }
+
+    // Devuelve el usuario si los datos son correctos, o null si no lo son
+    fun iniciarSesion(usuario: String, password: String): Usuario? {
+        val cursor = readableDatabase.rawQuery(
+            "SELECT id, nombre FROM usuarios WHERE usuario = ? AND password = ?",
+            arrayOf(usuario, password)
+        )
+        cursor.use {
+            return if (it.moveToFirst()) Usuario(it.getInt(0), it.getString(1)) else null
+        }
+    }
+
+    // ---------- Materias ----------
+
+    // Materias del usuario con su promedio ponderado:
+    // suma de (calificación x peso) / suma de los pesos
+    fun obtenerMaterias(usuarioId: Int): List<Materia> {
+        val lista = mutableListOf<Materia>()
+        val cursor = readableDatabase.rawQuery(
+            """
+            SELECT m.id, m.nombre, SUM(a.calificacion * a.peso) / SUM(a.peso)
+            FROM materias m
+            LEFT JOIN actividades a ON a.materia_id = m.id
+            WHERE m.usuario_id = ?
+            GROUP BY m.id, m.nombre
+            ORDER BY m.nombre COLLATE NOCASE
+            """,
+            arrayOf(usuarioId.toString())
+        )
+        cursor.use {
+            while (it.moveToNext()) {
+                val promedio = if (it.isNull(2)) null else it.getDouble(2)
+                lista.add(Materia(it.getInt(0), it.getString(1), promedio))
+            }
+        }
+        return lista
+    }
+
+    fun agregarMateria(nombre: String, usuarioId: Int) {
+        val datos = ContentValues().apply {
+            put("nombre", nombre)
+            put("usuario_id", usuarioId)
+        }
+        writableDatabase.insert("materias", null, datos)
+    }
+
+    fun renombrarMateria(id: Int, nombre: String) {
+        val datos = ContentValues().apply {
+            put("nombre", nombre)
+        }
+        writableDatabase.update("materias", datos, "id = ?", arrayOf(id.toString()))
+    }
+
+    // Sus actividades se borran solas por el ON DELETE CASCADE
+    fun eliminarMateria(id: Int) {
+        writableDatabase.delete("materias", "id = ?", arrayOf(id.toString()))
+    }
+}
