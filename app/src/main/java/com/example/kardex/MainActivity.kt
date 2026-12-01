@@ -56,6 +56,13 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        // MÓDULO 5: escala de calificación
+        findViewById<Button>(R.id.btnEscala).setOnClickListener {
+            val intent = Intent(this, EscalaActivity::class.java)
+            intent.putExtra("usuario_id", usuarioId)
+            startActivity(intent)
+        }
+
         findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
             startActivity(Intent(this, LoginActivity::class.java))
             finish()

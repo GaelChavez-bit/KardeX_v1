@@ -47,7 +47,8 @@ class PromedioActivity : AppCompatActivity() {
             val aprobado = global >= escala.aprobatoria
             val rango = escala.maximo - escala.minimo
 
-            lblPromedio.text = String.format("%.2f", global)
+            lblPromedio.text = String.format("%.2f", global) +
+                    if (escala.esLetras()) " ${escala.letra(global)}" else "" // Módulo 5
             lblEstado.text = if (aprobado) "Aprobando ✔" else "Por debajo de la aprobatoria ✘"
             lblEstado.setTextColor(Color.parseColor(if (aprobado) "#2E7D32" else "#C62828"))
             lblResumen.text = "Calculado con ${conNotas.size} de ${materias.size} materias"
@@ -78,7 +79,8 @@ class PromedioActivity : AppCompatActivity() {
                 if (p == null) {
                     text = "Sin notas"
                 } else {
-                    text = String.format("%.2f", p)
+                    text = String.format("%.2f", p) +
+                            if (escala.esLetras()) " (${escala.letra(p)})" else "" // Módulo 5
                     setTextColor(Color.parseColor(if (p >= escala.aprobatoria) "#2E7D32" else "#C62828"))
                 }
             }

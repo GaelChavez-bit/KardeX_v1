@@ -10,7 +10,7 @@ Seguimiento de calificaciones. App Android en Kotlin, pantallas XML y base de da
 | 2 | Registro de notas y actividades | Pendiente |
 | 3 | Cálculo del promedio global | Pendiente |
 | 4 | Gráfica de progreso | Pendiente |
-| 5 | Escala de calificación | Pendiente |
+| 5 | Escala de calificación | Listo |
 
 ## Base de datos (`BaseDatos.kt`)
 
@@ -24,6 +24,9 @@ Todos usan esta clase. No creen otra base de datos.
 | `escala` | id, minimo, maximo, aprobatoria |
 
 - `escala` ya tiene un registro (`id = 1`): de 0 a 100, se aprueba con 70. El módulo 5 lo actualiza.
+- Módulo 5 (`EscalaActivity`): el usuario elige una escala común (0-100, 0-10, 0-5, letras A-F) o una personalizada. `actualizarEscala(escala)` la guarda y **convierte proporcionalmente** las calificaciones ya registradas (85 en 0-100 pasa a 8.5 en 0-10).
+- La escala de letras se guarda como 0 a 4 (A = 4, B = 3, C = 2, D = 1, F = 0). Para mostrar la letra usen `escala.esLetras()` y `escala.letra(valor)`.
+- Al registrar una actividad, la calificación debe estar dentro de la escala.
 - Promedio de una materia: suma de (calificación x peso) / suma de los pesos.
 - `obtenerMaterias(usuarioId)` ya devuelve cada materia con su promedio (`null` si no tiene notas).
 - Al eliminar una materia se borran sus actividades.
