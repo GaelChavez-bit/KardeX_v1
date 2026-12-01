@@ -28,6 +28,9 @@
         <activity
             android:name=".MainActivity"
             android:exported="false" />
+        <activity
+            android:name=".PromedioActivity"
+            android:exported="false" />
 
         <activity android:name=".ActividadesActivity" />
 

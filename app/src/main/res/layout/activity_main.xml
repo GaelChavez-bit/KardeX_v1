@@ -50,6 +50,12 @@
             android:text="Añadir materia" />
 
         <Button
+            android:id="@+id/btnPromedio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Promedio global" />
+
+        <Button
             android:id="@+id/btnCerrarSesion"
             style="?attr/borderlessButtonStyle"
             android:layout_width="match_parent"

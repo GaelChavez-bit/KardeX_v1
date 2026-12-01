@@ -49,6 +49,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // MÓDULO 3: promedio global
+        findViewById<Button>(R.id.btnPromedio).setOnClickListener {
+            val intent = Intent(this, PromedioActivity::class.java)
+            intent.putExtra("usuario_id", usuarioId)
+            startActivity(intent)
+        }
+
         findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
             startActivity(Intent(this, LoginActivity::class.java))
             finish()

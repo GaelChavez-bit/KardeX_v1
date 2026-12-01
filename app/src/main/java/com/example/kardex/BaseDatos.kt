@@ -11,6 +11,9 @@ data class Usuario(val id: Int, val nombre: String)
 // Una materia con su promedio (null si todavía no tiene notas)
 data class Materia(val id: Int, val nombre: String, val promedio: Double?)
 
+// Escala de calificación de la universidad (módulo 5 la modifica)
+data class Escala(val minimo: Double, val maximo: Double, val aprobatoria: Double)
+
 // Base de datos de la app. Todos los módulos usan esta misma clase.
 class BaseDatos(context: Context) : SQLiteOpenHelper(context, "kardex.db", null, 1) {
 
@@ -147,6 +150,20 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "kardex.db", null,
         writableDatabase.delete("materias", "id = ?", arrayOf(id.toString()))
     }
 
+
+    // ---------- Escala (módulo 3 la lee) ----------
+
+    // Escala de calificación guardada (por defecto 0 a 100, aprobatoria 70)
+    fun obtenerEscala(): Escala {
+        val cursor = readableDatabase.rawQuery(
+            "SELECT minimo, maximo, aprobatoria FROM escala WHERE id = 1", null
+        )
+        cursor.use {
+            return if (it.moveToFirst()) Escala(it.getDouble(0), it.getDouble(1), it.getDouble(2))
+            else Escala(0.0, 100.0, 70.0)
+        }
+      
+    }
     // ---------- Actividades (Módulo 2) ----------
 
     fun obtenerActividades(materiaId: Int): List<Actividad> {
