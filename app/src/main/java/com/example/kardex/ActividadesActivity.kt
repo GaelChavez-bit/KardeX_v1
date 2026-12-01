@@ -28,6 +28,8 @@ class ActividadesActivity : AppCompatActivity() {
         setContentView(R.layout.activity_actividades)
         ajustarMargenes()
 
+        findViewById<android.widget.Button>(R.id.btnVolver).setOnClickListener { finish() }
+
         baseDatos = BaseDatos(this)
         // Módulo 5: la calificación debe estar dentro de la escala configurada
         val escala = baseDatos.obtenerEscala()
