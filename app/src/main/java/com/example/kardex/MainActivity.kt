@@ -56,6 +56,13 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        // MÓDULO 4: abre la gráfica de progreso
+        findViewById<Button>(R.id.btnProgreso).setOnClickListener {
+            val intent = Intent(this, GraficaActivity::class.java)
+            intent.putExtra("usuario_id", usuarioId)
+            startActivity(intent)
+        }
+
         // MÓDULO 5: escala de calificación
         findViewById<Button>(R.id.btnEscala).setOnClickListener {
             val intent = Intent(this, EscalaActivity::class.java)
