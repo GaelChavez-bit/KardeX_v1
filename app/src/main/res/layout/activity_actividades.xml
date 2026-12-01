@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/lblTituloMateria"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Actividades"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/txtNombreActividad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nombre (ej. Examen 1)"
+            android:inputType="textCapSentences" />
+
+        <EditText
+            android:id="@+id/txtPeso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Peso (%)"
+            android:inputType="numberDecimal" />
+
+        <EditText
+            android:id="@+id/txtCalificacion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Calificación obtenida"
+            android:inputType="numberDecimal" />
+
+        <Button
+            android:id="@+id/btnAgregarActividad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Agregar actividad" />
+
+        <TextView
+            android:id="@+id/lblResumen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/lblSinActividades"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Todavía no hay actividades"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/listaActividades"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+</LinearLayout>
