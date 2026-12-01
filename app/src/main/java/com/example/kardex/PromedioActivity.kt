@@ -19,6 +19,8 @@ class PromedioActivity : AppCompatActivity() {
         setContentView(R.layout.activity_promedio)
         ajustarMargenes()
 
+        findViewById<android.widget.Button>(R.id.btnVolver).setOnClickListener { finish() }
+
         val usuarioId = intent.getIntExtra("usuario_id", 0)
         val baseDatos = BaseDatos(this)
         val materias = baseDatos.obtenerMaterias(usuarioId)
