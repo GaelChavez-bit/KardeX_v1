@@ -7,8 +7,8 @@ Seguimiento de calificaciones. App Android en Kotlin, pantallas XML y base de da
 | Módulo | Contenido | Estado |
 |---|---|---|
 | 1 | Login, registro y gestión de materias | Listo |
-| 2 | Registro de notas y actividades | Pendiente |
-| 3 | Cálculo del promedio global | Pendiente |
+| 2 | Registro de notas y actividades | Listo |
+| 3 | Cálculo del promedio global | Listo |
 | 4 | Gráfica de progreso | Pendiente |
 | 5 | Escala de calificación | Listo |
 
