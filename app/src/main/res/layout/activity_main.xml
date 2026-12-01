@@ -56,6 +56,13 @@
             android:text="Promedio global" />
 
         <Button
+            android:id="@+id/btnProgreso"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ver progreso (gráfica)" />
+
+        <Button
             android:id="@+id/btnEscala"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

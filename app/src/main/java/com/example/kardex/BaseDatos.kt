@@ -196,6 +196,34 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "kardex.db", null,
         writableDatabase.delete("actividades", "id = ?", arrayOf(id.toString()))
     }
 
+    // ---------- Módulo 4: gráfica de progreso ----------
+
+    // Escala de calificación actual (registro id = 1)
+    fun obtenerEscalaParaGrafica(): EscalaGrafica {
+        val cursor = readableDatabase.rawQuery(
+            "SELECT maximo, aprobatoria FROM escala WHERE id = 1", null
+        )
+        cursor.use {
+            return if (it.moveToFirst()) EscalaGrafica(it.getDouble(0), it.getDouble(1))
+            else EscalaGrafica(100.0, 70.0)
+        }
+    }
+
+    // Actividades de una materia como pares (nombre, calificación), en el orden en que se registraron
+    fun obtenerActividadesParaGrafica(materiaId: Int): List<Pair<String, Double>> {
+        val lista = mutableListOf<Pair<String, Double>>()
+        val cursor = readableDatabase.rawQuery(
+            "SELECT nombre, calificacion FROM actividades WHERE materia_id = ? ORDER BY id",
+            arrayOf(materiaId.toString())
+        )
+        cursor.use {
+            while (it.moveToNext()) {
+                lista.add(Pair(it.getString(0), it.getDouble(1)))
+            }
+        }
+        return lista
+    }
+
     // ---------- Escala (Módulo 5) ----------
 
     // Cuántas calificaciones hay guardadas (para avisar antes de convertirlas)
