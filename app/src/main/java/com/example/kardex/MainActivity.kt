@@ -75,8 +75,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun abrirMateria(materia: Materia) {
-        // MÓDULO 2: aquí se abrirá su pantalla de actividades, enviando materia.id
-        Toast.makeText(this, "Actividades de ${materia.nombre}: pendiente", Toast.LENGTH_SHORT).show()
+        val intent = Intent(this, ActividadesActivity::class.java)
+        intent.putExtra("materia_id", materia.id)
+        intent.putExtra("materia_nombre", materia.nombre)
+        startActivity(intent)
     }
 
     private fun renombrar(materia: Materia) {

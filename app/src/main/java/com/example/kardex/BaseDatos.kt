@@ -150,6 +150,7 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "kardex.db", null,
         writableDatabase.delete("materias", "id = ?", arrayOf(id.toString()))
     }
 
+
     // ---------- Escala (módulo 3 la lee) ----------
 
     // Escala de calificación guardada (por defecto 0 a 100, aprobatoria 70)
@@ -161,5 +162,37 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "kardex.db", null,
             return if (it.moveToFirst()) Escala(it.getDouble(0), it.getDouble(1), it.getDouble(2))
             else Escala(0.0, 100.0, 70.0)
         }
+      
+    }
+    // ---------- Actividades (Módulo 2) ----------
+
+    fun obtenerActividades(materiaId: Int): List<Actividad> {
+        val lista = mutableListOf<Actividad>()
+        val cursor = readableDatabase.rawQuery(
+            "SELECT id, nombre, peso, calificacion FROM actividades WHERE materia_id = ? ORDER BY id",
+            arrayOf(materiaId.toString())
+        )
+        cursor.use {
+            while (it.moveToNext()) {
+                lista.add(
+                    Actividad(it.getInt(0), materiaId, it.getString(1), it.getDouble(2), it.getDouble(3))
+                )
+            }
+        }
+        return lista
+    }
+
+    fun agregarActividad(materiaId: Int, nombre: String, peso: Double, calificacion: Double) {
+        val datos = ContentValues().apply {
+            put("materia_id", materiaId)
+            put("nombre", nombre)
+            put("peso", peso)
+            put("calificacion", calificacion)
+        }
+        writableDatabase.insert("actividades", null, datos)
+    }
+
+    fun eliminarActividad(id: Int) {
+        writableDatabase.delete("actividades", "id = ?", arrayOf(id.toString()))
     }
 }
