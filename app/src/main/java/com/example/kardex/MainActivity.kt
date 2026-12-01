@@ -56,6 +56,13 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        // MÓDULO 4: abre la gráfica de progreso
+        findViewById<Button>(R.id.btnProgreso).setOnClickListener {
+            val intent = Intent(this, GraficaActivity::class.java)
+            intent.putExtra("usuario_id", usuarioId)
+            startActivity(intent)
+        }
+
         findViewById<Button>(R.id.btnCerrarSesion).setOnClickListener {
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
