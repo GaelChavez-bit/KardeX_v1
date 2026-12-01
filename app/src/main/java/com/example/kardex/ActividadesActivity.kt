@@ -29,6 +29,8 @@ class ActividadesActivity : AppCompatActivity() {
         ajustarMargenes()
 
         baseDatos = BaseDatos(this)
+        // Módulo 5: la calificación debe estar dentro de la escala configurada
+        val escala = baseDatos.obtenerEscala()
         materiaId = intent.getIntExtra("materia_id", 0)
         val nombreMateria = intent.getStringExtra("materia_nombre") ?: "Actividades"
         findViewById<TextView>(R.id.lblTituloMateria).text = nombreMateria
@@ -38,6 +40,7 @@ class ActividadesActivity : AppCompatActivity() {
         val txtNombre = findViewById<EditText>(R.id.txtNombreActividad)
         val txtPeso = findViewById<EditText>(R.id.txtPeso)
         val txtCalificacion = findViewById<EditText>(R.id.txtCalificacion)
+        txtCalificacion.hint = "Calificación (de ${formatoEscala(escala.minimo)} a ${formatoEscala(escala.maximo)})"
 
         adaptador = ActividadAdapter { actividad -> confirmarEliminar(actividad) }
         val lista = findViewById<RecyclerView>(R.id.listaActividades)
@@ -57,8 +60,12 @@ class ActividadesActivity : AppCompatActivity() {
                 Toast.makeText(this, "El peso debe ser mayor que 0", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            if (calificacion < 0) {
-                Toast.makeText(this, "La calificación no puede ser negativa", Toast.LENGTH_SHORT).show()
+            if (calificacion < escala.minimo || calificacion > escala.maximo) {
+                Toast.makeText(
+                    this,
+                    "La calificación debe estar entre ${formatoEscala(escala.minimo)} y ${formatoEscala(escala.maximo)}",
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnClickListener
             }
             if (actividades.sumOf { it.peso } + peso > 100) {

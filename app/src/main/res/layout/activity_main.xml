@@ -56,6 +56,12 @@
             android:text="Promedio global" />
 
         <Button
+            android:id="@+id/btnEscala"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Escala de calificación" />
+
+        <Button
             android:id="@+id/btnCerrarSesion"
             style="?attr/borderlessButtonStyle"
             android:layout_width="match_parent"

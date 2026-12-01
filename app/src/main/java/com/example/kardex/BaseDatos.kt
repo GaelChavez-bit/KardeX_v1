@@ -195,4 +195,47 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "kardex.db", null,
     fun eliminarActividad(id: Int) {
         writableDatabase.delete("actividades", "id = ?", arrayOf(id.toString()))
     }
+
+    // ---------- Escala (Módulo 5) ----------
+
+    // Cuántas calificaciones hay guardadas (para avisar antes de convertirlas)
+    fun contarActividades(): Int {
+        val cursor = readableDatabase.rawQuery("SELECT COUNT(*) FROM actividades", null)
+        cursor.use {
+            return if (it.moveToFirst()) it.getInt(0) else 0
+        }
+    }
+
+    // Guarda la nueva escala y convierte de forma proporcional las calificaciones
+    // que ya estaban registradas. Ej.: 85 en la escala 0-100 pasa a 8.5 en la escala 0-10.
+    fun actualizarEscala(nueva: Escala) {
+        val anterior = obtenerEscala()
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val rangoAnterior = anterior.maximo - anterior.minimo
+            if (rangoAnterior > 0) {
+                val factor = (nueva.maximo - nueva.minimo) / rangoAnterior
+                db.execSQL(
+                    "UPDATE actividades SET calificacion = ROUND(? + (calificacion - ?) * ?, 2)",
+                    arrayOf<Any>(nueva.minimo, anterior.minimo, factor)
+                )
+            }
+
+            val datos = ContentValues().apply {
+                put("minimo", nueva.minimo)
+                put("maximo", nueva.maximo)
+                put("aprobatoria", nueva.aprobatoria)
+            }
+            val filas = db.update("escala", datos, "id = 1", null)
+            if (filas == 0) {
+                // Por si el registro de la escala no existe
+                datos.put("id", 1)
+                db.insert("escala", null, datos)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
 }
