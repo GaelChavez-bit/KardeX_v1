@@ -146,4 +146,36 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "kardex.db", null,
     fun eliminarMateria(id: Int) {
         writableDatabase.delete("materias", "id = ?", arrayOf(id.toString()))
     }
+
+    // ---------- Actividades (Módulo 2) ----------
+
+    fun obtenerActividades(materiaId: Int): List<Actividad> {
+        val lista = mutableListOf<Actividad>()
+        val cursor = readableDatabase.rawQuery(
+            "SELECT id, nombre, peso, calificacion FROM actividades WHERE materia_id = ? ORDER BY id",
+            arrayOf(materiaId.toString())
+        )
+        cursor.use {
+            while (it.moveToNext()) {
+                lista.add(
+                    Actividad(it.getInt(0), materiaId, it.getString(1), it.getDouble(2), it.getDouble(3))
+                )
+            }
+        }
+        return lista
+    }
+
+    fun agregarActividad(materiaId: Int, nombre: String, peso: Double, calificacion: Double) {
+        val datos = ContentValues().apply {
+            put("materia_id", materiaId)
+            put("nombre", nombre)
+            put("peso", peso)
+            put("calificacion", calificacion)
+        }
+        writableDatabase.insert("actividades", null, datos)
+    }
+
+    fun eliminarActividad(id: Int) {
+        writableDatabase.delete("actividades", "id = ?", arrayOf(id.toString()))
+    }
 }
